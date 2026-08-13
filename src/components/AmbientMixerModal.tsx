@@ -54,7 +54,12 @@ export const AmbientMixerModal: React.FC<AmbientMixerModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Tapri Ambient Soundscape Mixer"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+    >
       <div className="relative w-full max-w-md rounded-3xl border border-amber-500/30 bg-stone-900/95 p-6 shadow-2xl">
         <div className="flex items-center justify-between border-b border-stone-800 pb-4">
           <div className="flex items-center gap-2.5">
@@ -62,8 +67,10 @@ export const AmbientMixerModal: React.FC<AmbientMixerModalProps> = ({
             <h3 className="text-lg font-bold text-amber-100">Tapri Ambient Soundscape</h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-xl border border-stone-700 bg-stone-800 p-1.5 text-stone-400 hover:text-white"
+            aria-label="Close ambient soundscape modal"
+            className="rounded-xl border border-stone-700 bg-stone-800 p-1.5 text-stone-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
           >
             <X className="h-5 w-5" />
           </button>
@@ -73,14 +80,17 @@ export const AmbientMixerModal: React.FC<AmbientMixerModalProps> = ({
           {sounds.map((s) => {
             const Icon = s.icon;
             return (
-              <div
+              <button
                 key={s.key}
+                type="button"
                 onClick={() => {
                   s.triggerSound();
                   onToggleAmbient(s.key);
                 }}
+                aria-pressed={s.active}
+                aria-label={`Toggle ${s.label}`}
                 data-cursor="TOGGLE 🔊"
-                className={`flex cursor-pointer items-center justify-between rounded-2xl border p-3.5 transition-all ${
+                className={`flex w-full cursor-pointer items-center justify-between text-left rounded-2xl border p-3.5 transition-all focus:outline-none focus:ring-2 focus:ring-amber-400 ${
                   s.active
                     ? 'border-amber-400/80 bg-amber-500/15 shadow-[0_0_15px_rgba(245,158,11,0.2)]'
                     : 'border-stone-800 bg-stone-950/60 opacity-60 hover:opacity-100'
@@ -111,7 +121,7 @@ export const AmbientMixerModal: React.FC<AmbientMixerModalProps> = ({
                     }`}
                   />
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

@@ -7,10 +7,12 @@ import { CustomCursor } from './components/CustomCursor';
 import { YouTubePlayer, YouTubePlayerRef } from './components/YouTubePlayer';
 import { GlassMusicPlayer } from './components/GlassMusicPlayer';
 import { AmbientMixerModal } from './components/AmbientMixerModal';
+import { PlaylistModal } from './components/PlaylistModal';
 import { SceneTapriArrival } from './components/SceneTapriArrival';
 import { SceneBenchPOV } from './components/SceneBenchPOV';
 import { VintageOverlay } from './components/VintageOverlay';
 import { DayNightControl } from './components/DayNightControl';
+import { PWAInstallBanner } from './components/PWAInstallBanner';
 
 export default function App() {
   const [appState, setAppState] = useState<AppState>('arrival');
@@ -22,6 +24,7 @@ export default function App() {
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.7);
   const [isAmbientMixerOpen, setIsAmbientMixerOpen] = useState(false);
+  const [isPlaylistOpen, setIsPlaylistOpen] = useState(false);
   const [activeChaiLovers, setActiveChaiLovers] = useState(148);
 
   // Day-Night Mode & System Clock Time of Day
@@ -121,54 +124,95 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // GSAP Perspective Shift when ordering chai
+  // Physical Cinematic Standing → Sitting Camera Transition
   const handleOrderChai = () => {
+    // 1. Play subtle wooden bench sat-down sound
+    audioEngine.playBenchSatSound();
+
     if (!appContainerRef.current) {
       setAppState('bench');
       setIsPlaying(true);
       return;
     }
 
-    // GSAP Zoom & Perspective Animation
-    gsap.to(appContainerRef.current, {
-      scale: 1.15,
-      filter: 'blur(8px)',
-      duration: 0.8,
-      ease: 'power2.inOut',
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      setAppState('bench');
+      setIsPlaying(true);
+      return;
+    }
+
+    const container = appContainerRef.current;
+    const tl = gsap.timeline();
+
+    // Cinematic 1.8s Standing to Seated POV Transition
+    tl.to(container, {
+      scale: 1.10,
+      y: -15,
+      rotationX: -2,
+      duration: 0.6,
+      ease: 'power1.inOut',
+    })
+    .to(container, {
+      y: 35,
+      scale: 1.06,
+      rotationX: 3,
+      duration: 0.7,
+      ease: 'power2.in',
       onComplete: () => {
         setAppState('bench');
         setIsPlaying(true);
-        gsap.to(appContainerRef.current, {
-          scale: 1,
-          filter: 'blur(0px)',
-          duration: 0.8,
-          ease: 'power2.out',
-        });
       },
+    })
+    .to(container, {
+      y: 0,
+      scale: 1,
+      rotationX: 0,
+      duration: 0.7,
+      ease: 'back.out(1.2)',
     });
   };
 
   const handleBackToArrival = () => {
+    audioEngine.playBenchSatSound();
     setIsPlaying(false);
+
     if (!appContainerRef.current) {
       setAppState('arrival');
       return;
     }
 
-    gsap.to(appContainerRef.current, {
-      scale: 0.9,
-      filter: 'blur(6px)',
-      duration: 0.6,
-      ease: 'power2.inOut',
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      setAppState('arrival');
+      return;
+    }
+
+    const container = appContainerRef.current;
+    const tl = gsap.timeline();
+
+    tl.to(container, {
+      y: 25,
+      scale: 0.96,
+      duration: 0.4,
+      ease: 'power1.in',
+    })
+    .to(container, {
+      y: -10,
+      scale: 1.05,
+      duration: 0.5,
+      ease: 'power2.out',
       onComplete: () => {
         setAppState('arrival');
-        gsap.to(appContainerRef.current, {
-          scale: 1,
-          filter: 'blur(0px)',
-          duration: 0.6,
-          ease: 'power2.out',
-        });
       },
+    })
+    .to(container, {
+      y: 0,
+      scale: 1,
+      duration: 0.5,
+      ease: 'power1.out',
     });
   };
 
@@ -178,6 +222,12 @@ export default function App() {
 
   const handlePrevTrack = () => {
     youtubePlayerRef.current?.prevTrack();
+  };
+
+  const handleSelectPlaylistTrack = (index: number, title: string) => {
+    setCurrentTrackTitle(title);
+    setIsPlaying(true);
+    youtubePlayerRef.current?.playTrackAt(index);
   };
 
   const handleToggleAmbient = (key: keyof AmbientState) => {
@@ -341,6 +391,12 @@ export default function App() {
           <SceneBenchPOV
             onBackToArrival={handleBackToArrival}
             onNextTrack={handleNextTrack}
+            onPrevTrack={handlePrevTrack}
+            onTogglePlay={() => setIsPlaying(!isPlaying)}
+            isPlaying={isPlaying}
+            currentTrackTitle={currentTrackTitle}
+            timeOfDay={effectiveTimeOfDay}
+            isRainActive={ambientState.rain}
           />
         )}
       </main>
@@ -356,6 +412,7 @@ export default function App() {
           volume={volume}
           onChangeVolume={(v) => setVolume(v)}
           onOpenAmbientMixer={() => setIsAmbientMixerOpen(true)}
+          onOpenPlaylist={() => setIsPlaylistOpen(true)}
           currentTime={currentTime}
           duration={duration}
           onSeek={(ratio) => youtubePlayerRef.current?.seekToRatio(ratio)}
@@ -369,6 +426,17 @@ export default function App() {
         ambient={ambientState}
         onToggleAmbient={handleToggleAmbient}
       />
+
+      {/* 90s Cassette Playlist Modal */}
+      <PlaylistModal
+        isOpen={isPlaylistOpen}
+        onClose={() => setIsPlaylistOpen(false)}
+        onSelectTrack={handleSelectPlaylistTrack}
+        currentTrackTitle={currentTrackTitle}
+      />
+
+      {/* PWA Offline Installation & Status Banner */}
+      <PWAInstallBanner />
 
       {/* Bottom Footer: Made by Prashant Dasnur */}
       {appState === 'arrival' && (

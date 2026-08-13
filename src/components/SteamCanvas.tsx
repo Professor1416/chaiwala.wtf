@@ -34,11 +34,30 @@ export const SteamCanvas: React.FC<SteamCanvasProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
+  // Keep state values in refs to avoid destroying/re-creating animation loop
+  const activeStateRef = useRef(activeState);
+  const chaiLevelRef = useRef(chaiLiquidLevel);
+  const isRainActiveRef = useRef(isRainActive);
+
+  useEffect(() => {
+    activeStateRef.current = activeState;
+  }, [activeState]);
+
+  useEffect(() => {
+    chaiLevelRef.current = chaiLiquidLevel;
+  }, [chaiLiquidLevel]);
+
+  useEffect(() => {
+    isRainActiveRef.current = isRainActive;
+  }, [isRainActive]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let animationFrameId: number;
     let width = (canvas.width = window.innerWidth);
@@ -49,18 +68,19 @@ export const SteamCanvas: React.FC<SteamCanvasProps> = ({
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
     };
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
 
     const particles: Particle[] = [];
     const rainDrops: RainDrop[] = [];
 
-    // Initialize rain drops
-    for (let i = 0; i < 60; i++) {
+    // Initialize rain drops (fewer drops if reduced motion)
+    const dropCount = prefersReducedMotion ? 20 : 60;
+    for (let i = 0; i < dropCount; i++) {
       rainDrops.push({
         x: Math.random() * width,
         y: Math.random() * height,
         length: 15 + Math.random() * 25,
-        speed: 8 + Math.random() * 12,
+        speed: prefersReducedMotion ? 4 + Math.random() * 6 : 8 + Math.random() * 12,
         alpha: 0.15 + Math.random() * 0.25,
       });
     }
@@ -68,7 +88,7 @@ export const SteamCanvas: React.FC<SteamCanvasProps> = ({
     // Spawn steam particle
     const createSteamParticle = (originX: number, originY: number) => {
       const angle = (Math.random() - 0.5) * 0.8 - Math.PI / 2;
-      const speed = 0.5 + Math.random() * 1.2;
+      const speed = prefersReducedMotion ? 0.2 + Math.random() * 0.5 : 0.5 + Math.random() * 1.2;
       particles.push({
         x: originX + (Math.random() - 0.5) * 20,
         y: originY,
@@ -89,14 +109,18 @@ export const SteamCanvas: React.FC<SteamCanvasProps> = ({
       frameCount++;
       ctx.clearRect(0, 0, width, height);
 
+      const currentState = activeStateRef.current;
+      const currentChaiLevel = chaiLevelRef.current;
+      const currentRain = isRainActiveRef.current;
+
       // 1. Steam Sources depending on view
-      if (activeState === 'bench') {
+      if (currentState === 'bench') {
         // Chai glass steam location (bottom-center area of bench)
         const glassX = width * 0.5;
         const glassY = height * 0.65;
 
         // Only emit steam if chai is not empty
-        if (chaiLiquidLevel > 0.1 && frameCount % 3 === 0) {
+        if (currentChaiLevel > 0.1 && frameCount % 3 === 0) {
           createSteamParticle(glassX, glassY);
         }
 
@@ -146,7 +170,7 @@ export const SteamCanvas: React.FC<SteamCanvasProps> = ({
       }
 
       // 2. Atmospheric Rain Drops
-      if (isRainActive) {
+      if (currentRain) {
         ctx.strokeStyle = 'rgba(255, 220, 180, 0.18)';
         ctx.lineWidth = 1.2;
         for (let i = 0; i < rainDrops.length; i++) {
@@ -175,12 +199,13 @@ export const SteamCanvas: React.FC<SteamCanvasProps> = ({
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(animationFrameId);
     };
-  }, [activeState, chaiLiquidLevel, isRainActive]);
+  }, []);
 
   return (
     <canvas
       ref={canvasRef}
       className="pointer-events-none absolute inset-0 z-20 h-full w-full"
+      aria-hidden="true"
     />
   );
 };

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useImperativeHandle, forwardRef } from 'react';
+import { PLAYLIST_TRACKS } from '../data/playlist';
 
 interface YouTubePlayerProps {
   playlistId: string;
@@ -12,32 +13,68 @@ interface YouTubePlayerProps {
 export interface YouTubePlayerRef {
   nextTrack: () => void;
   prevTrack: () => void;
+  playTrackAt: (index: number) => void;
   seekToRatio: (ratio: number) => void;
   seekToSeconds: (seconds: number) => void;
 }
 
+interface YTPlayerInstance {
+  playVideo: () => void;
+  pauseVideo: () => void;
+  nextVideo: () => void;
+  previousVideo: () => void;
+  playVideoAt: (index: number) => void;
+  seekTo: (seconds: number, allowSeekAhead?: boolean) => void;
+  setVolume: (volume: number) => void;
+  setShuffle: (shuffleState: boolean) => void;
+  getCurrentTime: () => number;
+  getDuration: () => number;
+  getVideoData?: () => { title?: string };
+}
+
+interface YTEvent {
+  target: YTPlayerInstance;
+  data: number;
+}
+
 declare global {
   interface Window {
-    YT: any;
+    YT: {
+      Player: new (
+        elementId: string,
+        config: {
+          height: string;
+          width: string;
+          playerVars: Record<string, unknown>;
+          events: {
+            onReady?: (event: YTEvent) => void;
+            onStateChange?: (event: YTEvent) => void;
+          };
+        }
+      ) => YTPlayerInstance;
+    };
     onYouTubeIframeAPIReady: () => void;
   }
 }
 
 export const YouTubePlayer = forwardRef<YouTubePlayerRef, YouTubePlayerProps>(
   ({ playlistId, isPlaying, volume, onTrackChange, onPlaybackChange, onTimeUpdate }, ref) => {
-    const playerRef = useRef<any>(null);
+    const playerRef = useRef<YTPlayerInstance | null>(null);
     const [isReady, setIsReady] = useState(false);
     const isChangingTrackRef = useRef<boolean>(false);
+    const currentTrackIndexRef = useRef<number>(0);
 
     useImperativeHandle(ref, () => ({
       nextTrack: () => {
         if (onTimeUpdate) onTimeUpdate(0, 0);
+        currentTrackIndexRef.current = (currentTrackIndexRef.current + 1) % PLAYLIST_TRACKS.length;
+        const track = PLAYLIST_TRACKS[currentTrackIndexRef.current];
+        if (track && onTrackChange) {
+          onTrackChange(`${track.title} - ${track.artist}`);
+        }
         if (playerRef.current) {
           isChangingTrackRef.current = true;
-          if (typeof playerRef.current.playVideoAt === 'function') {
-            const randomIdx = Math.floor(Math.random() * 200);
-            playerRef.current.playVideoAt(randomIdx);
-          } else if (typeof playerRef.current.nextVideo === 'function') {
+          if (typeof playerRef.current.nextVideo === 'function') {
             playerRef.current.nextVideo();
           }
           if (typeof playerRef.current.playVideo === 'function') {
@@ -47,12 +84,15 @@ export const YouTubePlayer = forwardRef<YouTubePlayerRef, YouTubePlayerProps>(
       },
       prevTrack: () => {
         if (onTimeUpdate) onTimeUpdate(0, 0);
+        currentTrackIndexRef.current =
+          (currentTrackIndexRef.current - 1 + PLAYLIST_TRACKS.length) % PLAYLIST_TRACKS.length;
+        const track = PLAYLIST_TRACKS[currentTrackIndexRef.current];
+        if (track && onTrackChange) {
+          onTrackChange(`${track.title} - ${track.artist}`);
+        }
         if (playerRef.current) {
           isChangingTrackRef.current = true;
-          if (typeof playerRef.current.playVideoAt === 'function') {
-            const randomIdx = Math.floor(Math.random() * 200);
-            playerRef.current.playVideoAt(randomIdx);
-          } else if (typeof playerRef.current.previousVideo === 'function') {
+          if (typeof playerRef.current.previousVideo === 'function') {
             playerRef.current.previousVideo();
           }
           if (typeof playerRef.current.playVideo === 'function') {
@@ -60,8 +100,27 @@ export const YouTubePlayer = forwardRef<YouTubePlayerRef, YouTubePlayerProps>(
           }
         }
       },
+      playTrackAt: (index: number) => {
+        if (onTimeUpdate) onTimeUpdate(0, 0);
+        currentTrackIndexRef.current = index % PLAYLIST_TRACKS.length;
+        const track = PLAYLIST_TRACKS[currentTrackIndexRef.current];
+        if (track && onTrackChange) {
+          onTrackChange(`${track.title} - ${track.artist}`);
+        }
+        if (playerRef.current && typeof playerRef.current.playVideoAt === 'function') {
+          isChangingTrackRef.current = true;
+          playerRef.current.playVideoAt(index);
+          if (typeof playerRef.current.playVideo === 'function') {
+            playerRef.current.playVideo();
+          }
+        }
+      },
       seekToRatio: (ratio: number) => {
-        if (playerRef.current && typeof playerRef.current.getDuration === 'function' && typeof playerRef.current.seekTo === 'function') {
+        if (
+          playerRef.current &&
+          typeof playerRef.current.getDuration === 'function' &&
+          typeof playerRef.current.seekTo === 'function'
+        ) {
           const dur = playerRef.current.getDuration() || 0;
           if (dur > 0) {
             const targetSec = Math.max(0, Math.min(dur, ratio * dur));
@@ -85,7 +144,7 @@ export const YouTubePlayer = forwardRef<YouTubePlayerRef, YouTubePlayerProps>(
         const tag = document.createElement('script');
         tag.src = 'https://www.youtube.com/iframe_api';
         const firstScriptTag = document.getElementsByTagName('script')[0];
-        firstScriptTag.parentNode?.insertBefore(tag, firstScriptTag);
+        firstScriptTag?.parentNode?.insertBefore(tag, firstScriptTag);
 
         window.onYouTubeIframeAPIReady = () => {
           initPlayer();
@@ -112,26 +171,17 @@ export const YouTubePlayer = forwardRef<YouTubePlayerRef, YouTubePlayerProps>(
             loop: 1,
           },
           events: {
-            onReady: (event: any) => {
+            onReady: (event: YTEvent) => {
               setIsReady(true);
               event.target.setVolume(Math.round(volume * 100));
-              if (typeof event.target.setShuffle === 'function') {
-                event.target.setShuffle(true);
-              }
-              // Play a random song from the playlist on page load/refresh
-              if (typeof event.target.playVideoAt === 'function') {
-                const initialRandomIdx = Math.floor(Math.random() * 200);
-                event.target.playVideoAt(initialRandomIdx);
-              }
               if (isPlaying) {
                 isChangingTrackRef.current = true;
                 event.target.playVideo();
               } else {
-                // Pause so it doesn't auto-start audio if user hasn't interacted
                 event.target.pauseVideo();
               }
             },
-            onStateChange: (event: any) => {
+            onStateChange: (event: YTEvent) => {
               // YT.PlayerState.PLAYING is 1
               if (event.data === 1) {
                 isChangingTrackRef.current = false;
@@ -145,7 +195,6 @@ export const YouTubePlayer = forwardRef<YouTubePlayerRef, YouTubePlayerProps>(
               } else if (event.data === 2) {
                 // YT.PlayerState.PAUSED is 2
                 if (isChangingTrackRef.current) {
-                  // Keep playing if user is changing tracks
                   if (typeof event.target.playVideo === 'function') {
                     event.target.playVideo();
                   }
@@ -155,10 +204,8 @@ export const YouTubePlayer = forwardRef<YouTubePlayerRef, YouTubePlayerProps>(
               } else if (event.data === 0) {
                 // YT.PlayerState.ENDED is 0 -> auto advance to next song
                 isChangingTrackRef.current = true;
-                if (typeof event.target.playVideoAt === 'function') {
-                  const randomIdx = Math.floor(Math.random() * 200);
-                  event.target.playVideoAt(randomIdx);
-                } else if (typeof event.target.nextVideo === 'function') {
+                currentTrackIndexRef.current = (currentTrackIndexRef.current + 1) % PLAYLIST_TRACKS.length;
+                if (typeof event.target.nextVideo === 'function') {
                   event.target.nextVideo();
                 }
                 if (typeof event.target.playVideo === 'function') {
@@ -175,7 +222,11 @@ export const YouTubePlayer = forwardRef<YouTubePlayerRef, YouTubePlayerProps>(
     useEffect(() => {
       if (!isReady || !onTimeUpdate) return;
       const interval = setInterval(() => {
-        if (playerRef.current && typeof playerRef.current.getCurrentTime === 'function' && typeof playerRef.current.getDuration === 'function') {
+        if (
+          playerRef.current &&
+          typeof playerRef.current.getCurrentTime === 'function' &&
+          typeof playerRef.current.getDuration === 'function'
+        ) {
           const cur = playerRef.current.getCurrentTime() || 0;
           const dur = playerRef.current.getDuration() || 0;
           onTimeUpdate(cur, dur);
@@ -212,4 +263,5 @@ export const YouTubePlayer = forwardRef<YouTubePlayerRef, YouTubePlayerProps>(
     return <div id="yt-hidden-player" className="hidden" />;
   }
 );
+
 

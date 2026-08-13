@@ -64,9 +64,18 @@ export const SceneTapriArrival: React.FC<SceneTapriArrivalProps> = ({
 
         {/* Center Card: Order Chai Button with POV Switch */}
         <div
+          role="button"
+          tabIndex={0}
           onClick={handleOrderClick}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleOrderClick();
+            }
+          }}
+          aria-label="Sit on wooden bench and order chai"
           data-cursor="ORDER CHAI ☕"
-          className="group relative cursor-pointer overflow-hidden rounded-3xl border-2 border-amber-500/50 bg-gradient-to-b from-stone-900/90 via-stone-950/95 to-stone-900/95 p-5 sm:p-8 shadow-[0_25px_70px_rgba(0,0,0,0.95)] backdrop-blur-2xl transition-all duration-500 hover:scale-[1.02] hover:border-amber-400 hover:shadow-[0_30px_80px_rgba(245,158,11,0.35)] max-w-sm w-full"
+          className="group relative cursor-pointer overflow-hidden rounded-3xl border-2 border-amber-500/50 bg-gradient-to-b from-stone-900/90 via-stone-950/95 to-stone-900/95 p-5 sm:p-8 shadow-[0_25px_70px_rgba(0,0,0,0.95)] backdrop-blur-2xl transition-all duration-500 hover:scale-[1.02] hover:border-amber-400 hover:shadow-[0_30px_80px_rgba(245,158,11,0.35)] focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 focus:ring-offset-stone-900 max-w-sm w-full"
         >
           {/* Glowing Bulb */}
           <div className="mx-auto mb-3 sm:mb-4 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl border border-amber-400/60 bg-gradient-to-br from-amber-500/30 to-amber-700/30 text-amber-300 shadow-[0_0_35px_rgba(245,158,11,0.7)] group-hover:scale-110 transition-transform">
@@ -80,13 +89,13 @@ export const SceneTapriArrival: React.FC<SceneTapriArrivalProps> = ({
             Shift POV directly to the wooden bench at Sharma Ji's counter
           </p>
 
-          {/* Special Order Action Button */}
-          <button
-            className="mt-4 sm:mt-5 w-full rounded-2xl border border-amber-400 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 py-3 sm:py-3.5 px-4 sm:px-6 font-extrabold text-stone-950 shadow-[0_0_25px_rgba(245,158,11,0.6)] transition-all group-hover:shadow-[0_0_40px_rgba(245,158,11,0.9)] active:scale-95 flex items-center justify-center gap-2 text-sm sm:text-base"
+          {/* Special Order Action Visual CTA */}
+          <div
+            className="mt-4 sm:mt-5 w-full rounded-2xl border border-amber-400 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 py-3 sm:py-3.5 px-4 sm:px-6 font-extrabold text-stone-950 shadow-[0_0_25px_rgba(245,158,11,0.6)] transition-all group-hover:shadow-[0_0_40px_rgba(245,158,11,0.9)] flex items-center justify-center gap-2 text-sm sm:text-base"
           >
             <Coffee className="h-4 w-4 sm:h-5 sm:w-5 fill-stone-950" />
             <span>SIT ON WOODEN BENCH</span>
-          </button>
+          </div>
 
           <p className="mt-2.5 text-[10px] sm:text-[11px] text-amber-300/70 font-mono tracking-wider">
             TAP TO ENTER FULL BENCH EXPERIENCE

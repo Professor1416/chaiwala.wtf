@@ -1,6 +1,7 @@
 import React from 'react';
 import { Music, Play, X, ExternalLink, Disc } from 'lucide-react';
 import { audioEngine } from '../utils/audioEngine';
+import { PLAYLIST_TRACKS } from '../data/playlist';
 
 interface PlaylistModalProps {
   isOpen: boolean;
@@ -8,19 +9,6 @@ interface PlaylistModalProps {
   onSelectTrack: (trackIndex: number, title: string) => void;
   currentTrackTitle: string;
 }
-
-export const PLAYLIST_TRACKS = [
-  { id: 0, title: 'Dooba Dooba Rehta Hoon', artist: 'Silk Route', year: '1998' },
-  { id: 1, title: 'Tanha Dil - Memories', artist: 'Shaan', year: '2000' },
-  { id: 2, title: 'Pehla Nasha (Acoustic Chai Mix)', artist: 'Udit Narayan & Sadhana Sargam', year: '1992' },
-  { id: 3, title: 'Purani Jeans Aur Guitar', artist: 'Ali Haider', year: '1993' },
-  { id: 4, title: 'Yeh Shaam Mastani (Lo-Fi Tapri)', artist: 'Kishore Kumar', year: '1971 / 90s Hits' },
-  { id: 5, title: 'Tu Aashiqui Hai', artist: 'KK', year: '2003' },
-  { id: 6, title: 'Pal - Yaad Aayenge Yeh Pal', artist: 'KK', year: '1999' },
-  { id: 7, title: 'Chhaiya Chhaiya (Dholak Beats)', artist: 'Sukhwinder Singh & A.R. Rahman', year: '1998' },
-  { id: 8, title: 'Aankhon Mein Tera Hi Chehra', artist: 'Aryans', year: '1999' },
-  { id: 9, title: 'Maan Meri Jaan / 90s Cassette Mashup', artist: 'Retro Indie Lo-Fi', year: 'Nostalgia Edition' },
-];
 
 export const PlaylistModal: React.FC<PlaylistModalProps> = ({
   isOpen,
@@ -31,7 +19,12 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="90s Tapri Cassette Playlist"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+    >
       <div className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-amber-500/30 bg-stone-900/95 p-6 shadow-2xl">
         <div className="flex items-center justify-between border-b border-stone-800 pb-4">
           <div className="flex items-center gap-2.5">
@@ -42,8 +35,10 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-xl border border-stone-700 bg-stone-800 p-1.5 text-stone-400 hover:text-white"
+            aria-label="Close cassette playlist modal"
+            className="rounded-xl border border-stone-700 bg-stone-800 p-1.5 text-stone-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
           >
             <X className="h-5 w-5" />
           </button>
@@ -53,15 +48,18 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({
           {PLAYLIST_TRACKS.map((track) => {
             const isCurrent = currentTrackTitle.toLowerCase().includes(track.title.toLowerCase());
             return (
-              <div
+              <button
                 key={track.id}
+                type="button"
                 onClick={() => {
                   audioEngine.playCassetteClick();
                   onSelectTrack(track.id, `${track.title} - ${track.artist}`);
                   onClose();
                 }}
+                aria-current={isCurrent ? 'true' : undefined}
+                aria-label={`Play track: ${track.title} by ${track.artist}`}
                 data-cursor="SELECT 🎵"
-                className={`group flex cursor-pointer items-center justify-between rounded-2xl border p-3 transition-all ${
+                className={`group flex w-full text-left cursor-pointer items-center justify-between rounded-2xl border p-3 transition-all focus:outline-none focus:ring-2 focus:ring-amber-400 ${
                   isCurrent
                     ? 'border-amber-400 bg-amber-500/20 shadow-[0_0_15px_rgba(245,158,11,0.25)]'
                     : 'border-stone-800 bg-stone-950/60 hover:border-amber-500/40 hover:bg-stone-800/80'
@@ -92,7 +90,7 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({
                     PLAYING
                   </span>
                 )}
-              </div>
+              </button>
             );
           })}
         </div>

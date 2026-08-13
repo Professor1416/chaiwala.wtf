@@ -82,12 +82,16 @@ export const DayNightControl: React.FC<DayNightControlProps> = ({
     <div className="relative pointer-events-auto shrink-0">
       {/* Trigger Button */}
       <button
+        type="button"
         onClick={() => {
           audioEngine.playCassetteClick();
           setIsOpen(!isOpen);
         }}
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        aria-label="Tapri atmosphere lighting mode"
         data-cursor="LIGHTING 💡"
-        className={`flex items-center gap-1.5 sm:gap-2 rounded-full border px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold shadow-[0_4px_20px_rgba(0,0,0,0.8)] backdrop-blur-md transition-all hover:scale-105 active:scale-95 ${currentInfo.badgeColor}`}
+        className={`flex items-center gap-1.5 sm:gap-2 rounded-full border px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold shadow-[0_4px_20px_rgba(0,0,0,0.8)] backdrop-blur-md transition-all hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-amber-400 ${currentInfo.badgeColor}`}
       >
         <ActiveIcon className={`h-3.5 w-3.5 shrink-0 ${currentInfo.iconColor}`} />
         <span className="hidden md:inline font-mono tracking-wide">

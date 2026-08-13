@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1c1917"/>
+      <stop offset="50%" stop-color="#0c0a09"/>
+      <stop offset="100%" stop-color="#292524"/>
+    </linearGradient>
+    <linearGradient id="tea" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  
+  <!-- Outer Dark Badge Background -->
+  <rect width="512" height="512" rx="128" fill="url(#bg)" />
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="none" stroke="#d97706" stroke-width="6" opacity="0.4" />
+  
+  <!-- Steam Waves -->
+  <g stroke="#fef3c7" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.8" filter="url(#glow)">
+    <path d="M 216 170 Q 200 130 220 90 T 210 30" />
+    <path d="M 256 160 Q 276 120 256 80 T 266 20" />
+    <path d="M 296 170 Q 280 130 300 90 T 290 30" />
+  </g>
+  
+  <!-- Cutting Glass Body -->
+  <g>
+    <!-- Outer Glass Outline -->
+    <path d="M 160 190 L 352 190 L 320 440 C 318 455 305 466 290 466 L 222 466 C 207 466 194 455 192 440 Z" fill="#262626" stroke="url(#gold)" stroke-width="12" stroke-linejoin="round" />
+    
+    <!-- Chai Liquid Fill -->
+    <path d="M 172 240 L 340 240 L 316 430 C 315 440 306 448 296 448 L 216 448 C 206 448 197 440 196 430 Z" fill="url(#tea)" />
+    
+    <!-- Foam / Malai Layer -->
+    <ellipse cx="256" cy="240" rx="84" ry="12" fill="#fef3c7" opacity="0.9" />
+    
+    <!-- Glass Vertical Flute Ridges (Authentic Cutting Glass) -->
+    <line x1="210" y1="200" x2="225" y2="430" stroke="#ffffff" stroke-width="6" opacity="0.25" stroke-linecap="round" />
+    <line x1="256" y1="200" x2="256" y2="435" stroke="#ffffff" stroke-width="7" opacity="0.35" stroke-linecap="round" />
+    <line x1="302" y1="200" x2="287" y2="430" stroke="#ffffff" stroke-width="6" opacity="0.25" stroke-linecap="round" />
+    
+    <!-- Glass Rim Highlight -->
+    <ellipse cx="256" cy="190" rx="96" ry="16" fill="none" stroke="#fef3c7" stroke-width="8" opacity="0.8" />
+  </g>
+</svg>

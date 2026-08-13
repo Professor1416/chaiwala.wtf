@@ -1,6 +1,6 @@
 {
-  "name": "90s Chaiwala Tapri",
-  "description": "An immersive 90s Indian Chai Tapri experience with POV transition, vintage cassette music player, ambient soundscape, and nostalgic memories.",
+  "name": "Sharma Ji Ki Chai",
+  "description": "Step into Sharma Ji's nostalgic chai tapri. Sip cutting chai, listen to timeless 90s Hindi music, tune the transistor and relive rainy Indian street memories.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

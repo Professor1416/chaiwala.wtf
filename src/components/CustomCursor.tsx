@@ -1,26 +1,34 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export const CustomCursor: React.FC = () => {
-  const [pos, setPos] = useState({ x: -100, y: -100 });
+  const cursorRef = useRef<HTMLDivElement>(null);
+  const [isTouch, setIsTouch] = useState(false);
 
   useEffect(() => {
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      setIsTouch(true);
+      return;
+    }
+
     const handleMouseMove = (e: MouseEvent) => {
-      setPos({ x: e.clientX, y: e.clientY });
+      if (cursorRef.current) {
+        cursorRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+      }
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
+  if (isTouch) return null;
+
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
+    <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden select-none" aria-hidden="true">
       {/* Static Cutting Chai Glass Cursor */}
       <div
-        className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
-        style={{
-          left: `${pos.x}px`,
-          top: `${pos.y}px`,
-        }}
+        ref={cursorRef}
+        className="absolute top-0 left-0 flex items-center justify-center pointer-events-none"
+        style={{ transform: 'translate3d(-100px, -100px, 0) translate(-50%, -50%)' }}
       >
         {/* SVG Cutting Chai Glass */}
         <svg

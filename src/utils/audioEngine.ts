@@ -206,6 +206,54 @@ class SoundEngine {
       console.warn('Kettle whistle error', e);
     }
   }
+  // Wooden bench sitting down sound (creak + soft thud)
+  playBenchSatSound() {
+    try {
+      const ctx = this.getContext();
+      
+      // Creak oscillator
+      const creakOsc = ctx.createOscillator();
+      const creakGain = ctx.createGain();
+      
+      creakOsc.type = 'sawtooth';
+      creakOsc.frequency.setValueAtTime(140, ctx.currentTime);
+      creakOsc.frequency.exponentialRampToValueAtTime(90, ctx.currentTime + 0.25);
+      creakOsc.frequency.linearRampToValueAtTime(110, ctx.currentTime + 0.4);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(450, ctx.currentTime);
+
+      creakGain.gain.setValueAtTime(0.2, ctx.currentTime);
+      creakGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+
+      creakOsc.connect(filter);
+      filter.connect(creakGain);
+      creakGain.connect(ctx.destination);
+
+      creakOsc.start();
+      creakOsc.stop(ctx.currentTime + 0.45);
+
+      // Soft bench thud / weight contact
+      const thudOsc = ctx.createOscillator();
+      const thudGain = ctx.createGain();
+
+      thudOsc.type = 'sine';
+      thudOsc.frequency.setValueAtTime(85, ctx.currentTime + 0.05);
+      thudOsc.frequency.exponentialRampToValueAtTime(35, ctx.currentTime + 0.3);
+
+      thudGain.gain.setValueAtTime(0.3, ctx.currentTime + 0.05);
+      thudGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+
+      thudOsc.connect(thudGain);
+      thudGain.connect(ctx.destination);
+
+      thudOsc.start(ctx.currentTime + 0.05);
+      thudOsc.stop(ctx.currentTime + 0.35);
+    } catch (e) {
+      console.warn('Bench sound error', e);
+    }
+  }
 }
 
 export const audioEngine = new SoundEngine();
