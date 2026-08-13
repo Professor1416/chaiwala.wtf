@@ -114,9 +114,9 @@ export const SceneBenchPOV: React.FC<SceneBenchPOVProps> = ({
   };
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-between p-3 pt-12 sm:p-6 sm:pt-6 select-none overflow-y-auto pb-48 sm:pb-32 md:pb-24">
+    <div className="relative flex h-full w-full flex-col justify-between p-3 pt-16 sm:p-6 sm:pt-20 md:pt-20 select-none overflow-y-auto pb-48 sm:pb-32 md:pb-24">
       {/* Top Header: Back Button & Stats */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 pt-1 sm:pt-0">
+      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 pt-1 sm:pt-2">
         <button
           onClick={() => {
             audioEngine.playGlassClink();
@@ -148,7 +148,7 @@ export const SceneBenchPOV: React.FC<SceneBenchPOVProps> = ({
 
       {/* Center Toast Notification */}
       {toastMessage && (
-        <div className="absolute top-20 left-1/2 z-30 -translate-x-1/2 max-w-[90vw] text-center rounded-full border border-amber-400/80 bg-stone-950/90 px-4 py-1.5 sm:px-5 sm:py-2 text-[11px] sm:text-xs font-bold tracking-wide text-amber-200 shadow-[0_0_25px_rgba(245,158,11,0.5)] backdrop-blur-md animate-bounce">
+        <div className="absolute top-28 sm:top-32 left-1/2 z-30 -translate-x-1/2 max-w-[90vw] text-center rounded-full border border-amber-400/80 bg-stone-950/90 px-4 py-1.5 sm:px-5 sm:py-2 text-[11px] sm:text-xs font-bold tracking-wide text-amber-200 shadow-[0_0_25px_rgba(245,158,11,0.5)] backdrop-blur-md animate-bounce">
           {toastMessage}
         </div>
       )}

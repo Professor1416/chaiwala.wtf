@@ -291,10 +291,10 @@ export default function App() {
       <CustomCursor />
 
       {/* Top Bar: Active Chai Lovers Badge & Day-Night Mode Control */}
-      <div className="fixed top-2.5 inset-x-0 z-40 px-3 sm:px-6 flex items-center justify-between pointer-events-none">
+      <div className="fixed top-2.5 sm:top-3.5 inset-x-0 z-40 px-3 sm:px-6 flex items-center justify-between pointer-events-none">
         {/* Active Chai Lovers Badge with Glowing Green Dot */}
         <div className="pointer-events-auto">
-          <div className="flex items-center gap-2 rounded-full border border-amber-500/30 bg-stone-950/85 px-3 sm:px-3.5 py-1 shadow-[0_4px_20px_rgba(0,0,0,0.8)] backdrop-blur-md">
+          <div className="flex items-center gap-2 rounded-full border border-amber-500/30 bg-stone-950/85 px-3 sm:px-3.5 py-1 sm:py-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.8)] backdrop-blur-md">
             <div className="relative flex h-2.5 w-2.5 items-center justify-center">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.9)]" />
@@ -371,11 +371,13 @@ export default function App() {
       />
 
       {/* Bottom Footer: Made by Prashant Dasnur */}
-      <div className="fixed bottom-1.5 left-1/2 z-30 -translate-x-1/2 text-center pointer-events-none w-full max-w-xs px-2">
-        <p className="font-mono text-[11px] font-medium tracking-wide text-amber-200/90 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
-          Made with ❤️ by <span className="font-bold text-amber-300">Prashant Dasnur</span>
-        </p>
-      </div>
+      {appState === 'arrival' && (
+        <div className="fixed bottom-1.5 left-1/2 z-30 -translate-x-1/2 text-center pointer-events-none w-full max-w-xs px-2">
+          <p className="font-mono text-[11px] font-medium tracking-wide text-amber-200/90 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+            Made with ❤️ by <span className="font-bold text-amber-300">Prashant Dasnur</span>
+          </p>
+        </div>
+      )}
     </div>
   );
 }
