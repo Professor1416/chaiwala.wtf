@@ -120,6 +120,7 @@ export default function App() {
   };
 
   const handleBackToArrival = () => {
+    setIsPlaying(false);
     if (!appContainerRef.current) {
       setAppState('arrival');
       return;
