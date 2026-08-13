@@ -308,13 +308,33 @@ export default function App() {
       ref={appContainerRef}
       className="relative h-screen w-screen overflow-hidden bg-stone-950 font-sans text-stone-100 select-none"
     >
-      {/* Background Visual Layer: Real 90s Sharma Ji Ki Chai Stall Image Background */}
+      {/* Background Visual Layer: Responsive 90s Sharma Ji Ki Chai Stall Image Background */}
       <div className="absolute inset-0 z-0 overflow-hidden">
-        {/* Main Background Image with Time-of-Day Filters */}
-        <div
-          className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-1000 ${getBackgroundImageFilter()}`}
-          style={{ backgroundImage: `url('/sharma_chai_bg.jpg')` }}
-        />
+        {/* Responsive Background via <picture> for desktop, tablet, and mobile */}
+        <picture>
+          <source
+            media="(min-width: 1024px)"
+            srcSet="/images/scene2/chai-tapri-desktop.png"
+            type="image/png"
+          />
+          <source
+            media="(min-width: 640px)"
+            srcSet="/images/scene2/chai-tapri-tablet.png"
+            type="image/png"
+          />
+          <img
+            src="/images/scene2/chai-tapri-mobile.png"
+            alt="Sharma Ji Chai Tapri Background"
+            onError={(e) => {
+              // Fallback to default background if custom images are not yet uploaded
+              const target = e.currentTarget;
+              if (target.src && !target.src.includes('sharma_chai_bg.jpg')) {
+                target.src = '/sharma_chai_bg.jpg';
+              }
+            }}
+            className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-1000 ${getBackgroundImageFilter()}`}
+          />
+        </picture>
 
         {/* Warm Vintage Vignette & Color Overlay matching Time-of-Day */}
         <div className={`absolute inset-0 transition-all duration-1000 ${getColorOverlayGradient()}`} />

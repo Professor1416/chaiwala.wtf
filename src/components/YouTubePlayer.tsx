@@ -62,58 +62,83 @@ export const YouTubePlayer = forwardRef<YouTubePlayerRef, YouTubePlayerProps>(
     const playerRef = useRef<YTPlayerInstance | null>(null);
     const [isReady, setIsReady] = useState(false);
     const isChangingTrackRef = useRef<boolean>(false);
-    const currentTrackIndexRef = useRef<number>(0);
+
+    const TOTAL_TRACKS = PLAYLIST_TRACKS.length; // 298 tracks
+
+    // Shuffle queue refs: 298-song shuffled queue with pointer and played count
+    const shuffledQueueRef = useRef<number[]>([]);
+    const queuePointerRef = useRef<number>(0);
+    const playedCountRef = useRef<number>(0);
+
+    // Unbiased Fisher-Yates shuffle algorithm
+    const createFisherYatesShuffle = (total: number, lastPlayedTrack?: number): number[] => {
+      const arr = Array.from({ length: total }, (_, i) => i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      // Guarantee no immediate repetition across shuffle cycles
+      if (lastPlayedTrack !== undefined && arr.length > 1 && arr[0] === lastPlayedTrack) {
+        const swapIdx = Math.floor(Math.random() * (arr.length - 1)) + 1;
+        [arr[0], arr[swapIdx]] = [arr[swapIdx], arr[0]];
+      }
+      return arr;
+    };
+
+    // Initialize 298-song shuffled queue with random starting position on page load / refresh
+    if (shuffledQueueRef.current.length === 0) {
+      const newQueue = createFisherYatesShuffle(TOTAL_TRACKS);
+      shuffledQueueRef.current = newQueue;
+      const randomStart = Math.floor(Math.random() * TOTAL_TRACKS);
+      queuePointerRef.current = randomStart;
+      playedCountRef.current = 0;
+    }
+
+    const playCurrentPointer = () => {
+      if (onTimeUpdate) onTimeUpdate(0, 0);
+      const playlistIndex = shuffledQueueRef.current[queuePointerRef.current];
+      const track = PLAYLIST_TRACKS[playlistIndex];
+      if (track && onTrackChange) {
+        onTrackChange(`${track.title} - ${track.artist}`);
+      }
+      if (playerRef.current && typeof playerRef.current.playVideoAt === 'function') {
+        isChangingTrackRef.current = true;
+        playerRef.current.playVideoAt(playlistIndex);
+        if (typeof playerRef.current.playVideo === 'function') {
+          playerRef.current.playVideo();
+        }
+      }
+    };
 
     useImperativeHandle(ref, () => ({
       nextTrack: () => {
-        if (onTimeUpdate) onTimeUpdate(0, 0);
-        currentTrackIndexRef.current = (currentTrackIndexRef.current + 1) % PLAYLIST_TRACKS.length;
-        const track = PLAYLIST_TRACKS[currentTrackIndexRef.current];
-        if (track && onTrackChange) {
-          onTrackChange(`${track.title} - ${track.artist}`);
+        playedCountRef.current += 1;
+        if (playedCountRef.current >= TOTAL_TRACKS) {
+          // All 298 songs consumed in this cycle! Create fresh shuffled queue with no immediate repetition
+          const lastTrack = shuffledQueueRef.current[queuePointerRef.current];
+          shuffledQueueRef.current = createFisherYatesShuffle(TOTAL_TRACKS, lastTrack);
+          queuePointerRef.current = 0;
+          playedCountRef.current = 0;
+        } else {
+          queuePointerRef.current = (queuePointerRef.current + 1) % TOTAL_TRACKS;
         }
-        if (playerRef.current) {
-          isChangingTrackRef.current = true;
-          if (typeof playerRef.current.nextVideo === 'function') {
-            playerRef.current.nextVideo();
-          }
-          if (typeof playerRef.current.playVideo === 'function') {
-            playerRef.current.playVideo();
-          }
-        }
+        playCurrentPointer();
       },
       prevTrack: () => {
-        if (onTimeUpdate) onTimeUpdate(0, 0);
-        currentTrackIndexRef.current =
-          (currentTrackIndexRef.current - 1 + PLAYLIST_TRACKS.length) % PLAYLIST_TRACKS.length;
-        const track = PLAYLIST_TRACKS[currentTrackIndexRef.current];
-        if (track && onTrackChange) {
-          onTrackChange(`${track.title} - ${track.artist}`);
+        if (playedCountRef.current > 0) {
+          playedCountRef.current -= 1;
         }
-        if (playerRef.current) {
-          isChangingTrackRef.current = true;
-          if (typeof playerRef.current.previousVideo === 'function') {
-            playerRef.current.previousVideo();
-          }
-          if (typeof playerRef.current.playVideo === 'function') {
-            playerRef.current.playVideo();
-          }
-        }
+        queuePointerRef.current = (queuePointerRef.current - 1 + TOTAL_TRACKS) % TOTAL_TRACKS;
+        playCurrentPointer();
       },
       playTrackAt: (index: number) => {
-        if (onTimeUpdate) onTimeUpdate(0, 0);
-        currentTrackIndexRef.current = index % PLAYLIST_TRACKS.length;
-        const track = PLAYLIST_TRACKS[currentTrackIndexRef.current];
-        if (track && onTrackChange) {
-          onTrackChange(`${track.title} - ${track.artist}`);
+        const foundPointer = shuffledQueueRef.current.indexOf(index);
+        if (foundPointer !== -1) {
+          queuePointerRef.current = foundPointer;
+        } else {
+          shuffledQueueRef.current[queuePointerRef.current] = index;
         }
-        if (playerRef.current && typeof playerRef.current.playVideoAt === 'function') {
-          isChangingTrackRef.current = true;
-          playerRef.current.playVideoAt(index);
-          if (typeof playerRef.current.playVideo === 'function') {
-            playerRef.current.playVideo();
-          }
-        }
+        playCurrentPointer();
       },
       seekToRatio: (ratio: number) => {
         if (
@@ -174,6 +199,17 @@ export const YouTubePlayer = forwardRef<YouTubePlayerRef, YouTubePlayerProps>(
             onReady: (event: YTEvent) => {
               setIsReady(true);
               event.target.setVolume(Math.round(volume * 100));
+
+              const initialPlaylistIndex = shuffledQueueRef.current[queuePointerRef.current];
+              if (typeof event.target.playVideoAt === 'function') {
+                event.target.playVideoAt(initialPlaylistIndex);
+              }
+
+              const track = PLAYLIST_TRACKS[initialPlaylistIndex];
+              if (track && onTrackChange) {
+                onTrackChange(`${track.title} - ${track.artist}`);
+              }
+
               if (isPlaying) {
                 isChangingTrackRef.current = true;
                 event.target.playVideo();
@@ -202,11 +238,27 @@ export const YouTubePlayer = forwardRef<YouTubePlayerRef, YouTubePlayerProps>(
                   if (onPlaybackChange) onPlaybackChange(false);
                 }
               } else if (event.data === 0) {
-                // YT.PlayerState.ENDED is 0 -> auto advance to next song
+                // YT.PlayerState.ENDED is 0 -> auto advance to next song in 298-song shuffled queue
                 isChangingTrackRef.current = true;
-                currentTrackIndexRef.current = (currentTrackIndexRef.current + 1) % PLAYLIST_TRACKS.length;
-                if (typeof event.target.nextVideo === 'function') {
-                  event.target.nextVideo();
+                if (onTimeUpdate) onTimeUpdate(0, 0);
+
+                playedCountRef.current += 1;
+                if (playedCountRef.current >= TOTAL_TRACKS) {
+                  const lastTrack = shuffledQueueRef.current[queuePointerRef.current];
+                  shuffledQueueRef.current = createFisherYatesShuffle(TOTAL_TRACKS, lastTrack);
+                  queuePointerRef.current = 0;
+                  playedCountRef.current = 0;
+                } else {
+                  queuePointerRef.current = (queuePointerRef.current + 1) % TOTAL_TRACKS;
+                }
+
+                const nextIndex = shuffledQueueRef.current[queuePointerRef.current];
+                const track = PLAYLIST_TRACKS[nextIndex];
+                if (track && onTrackChange) {
+                  onTrackChange(`${track.title} - ${track.artist}`);
+                }
+                if (typeof event.target.playVideoAt === 'function') {
+                  event.target.playVideoAt(nextIndex);
                 }
                 if (typeof event.target.playVideo === 'function') {
                   event.target.playVideo();
