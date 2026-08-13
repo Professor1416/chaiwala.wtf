@@ -1,5 +1,8 @@
 export type AppState = 'arrival' | 'bench';
 
+export type TimeOfDayMode = 'auto' | 'morning' | 'afternoon' | 'sunset' | 'night';
+export type ActualTimeOfDay = 'morning' | 'afternoon' | 'sunset' | 'night';
+
 export interface NostalgicQuote {
   id: number;
   quote: string;

@@ -27,27 +27,36 @@ export const YouTubePlayer = forwardRef<YouTubePlayerRef, YouTubePlayerProps>(
   ({ playlistId, isPlaying, volume, onTrackChange, onPlaybackChange, onTimeUpdate }, ref) => {
     const playerRef = useRef<any>(null);
     const [isReady, setIsReady] = useState(false);
+    const isChangingTrackRef = useRef<boolean>(false);
 
     useImperativeHandle(ref, () => ({
       nextTrack: () => {
         if (onTimeUpdate) onTimeUpdate(0, 0);
         if (playerRef.current) {
+          isChangingTrackRef.current = true;
           if (typeof playerRef.current.playVideoAt === 'function') {
             const randomIdx = Math.floor(Math.random() * 200);
             playerRef.current.playVideoAt(randomIdx);
           } else if (typeof playerRef.current.nextVideo === 'function') {
             playerRef.current.nextVideo();
           }
+          if (typeof playerRef.current.playVideo === 'function') {
+            playerRef.current.playVideo();
+          }
         }
       },
       prevTrack: () => {
         if (onTimeUpdate) onTimeUpdate(0, 0);
         if (playerRef.current) {
+          isChangingTrackRef.current = true;
           if (typeof playerRef.current.playVideoAt === 'function') {
             const randomIdx = Math.floor(Math.random() * 200);
             playerRef.current.playVideoAt(randomIdx);
           } else if (typeof playerRef.current.previousVideo === 'function') {
             playerRef.current.previousVideo();
+          }
+          if (typeof playerRef.current.playVideo === 'function') {
+            playerRef.current.playVideo();
           }
         }
       },
@@ -115,6 +124,7 @@ export const YouTubePlayer = forwardRef<YouTubePlayerRef, YouTubePlayerProps>(
                 event.target.playVideoAt(initialRandomIdx);
               }
               if (isPlaying) {
+                isChangingTrackRef.current = true;
                 event.target.playVideo();
               } else {
                 // Pause so it doesn't auto-start audio if user hasn't interacted
@@ -123,15 +133,37 @@ export const YouTubePlayer = forwardRef<YouTubePlayerRef, YouTubePlayerProps>(
             },
             onStateChange: (event: any) => {
               // YT.PlayerState.PLAYING is 1
-              if (event.data === 1 && playerRef.current?.getVideoData) {
-                const videoData = playerRef.current.getVideoData();
-                if (videoData && videoData.title && onTrackChange) {
-                  onTrackChange(videoData.title);
+              if (event.data === 1) {
+                isChangingTrackRef.current = false;
+                if (playerRef.current?.getVideoData) {
+                  const videoData = playerRef.current.getVideoData();
+                  if (videoData && videoData.title && onTrackChange) {
+                    onTrackChange(videoData.title);
+                  }
                 }
                 if (onPlaybackChange) onPlaybackChange(true);
               } else if (event.data === 2) {
                 // YT.PlayerState.PAUSED is 2
-                if (onPlaybackChange) onPlaybackChange(false);
+                if (isChangingTrackRef.current) {
+                  // Keep playing if user is changing tracks
+                  if (typeof event.target.playVideo === 'function') {
+                    event.target.playVideo();
+                  }
+                } else {
+                  if (onPlaybackChange) onPlaybackChange(false);
+                }
+              } else if (event.data === 0) {
+                // YT.PlayerState.ENDED is 0 -> auto advance to next song
+                isChangingTrackRef.current = true;
+                if (typeof event.target.playVideoAt === 'function') {
+                  const randomIdx = Math.floor(Math.random() * 200);
+                  event.target.playVideoAt(randomIdx);
+                } else if (typeof event.target.nextVideo === 'function') {
+                  event.target.nextVideo();
+                }
+                if (typeof event.target.playVideo === 'function') {
+                  event.target.playVideo();
+                }
               }
             },
           },

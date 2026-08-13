@@ -16,7 +16,7 @@ export const SceneTapriArrival: React.FC<SceneTapriArrivalProps> = ({
   };
 
   return (
-    <div className="relative flex h-full w-full flex-col items-center justify-between p-3 sm:p-6 text-center select-none overflow-y-auto">
+    <div className="relative flex h-full w-full flex-col items-center justify-between p-3 pt-12 sm:p-6 sm:pt-6 text-center select-none overflow-y-auto">
       {/* Authentic Weathered Signboard: शर्मा जी की चाय / SHARMA JI KI CHAI */}
       <div className="relative z-10 mt-2 sm:mt-4 flex flex-col items-center animate-fade-in w-full max-w-xl">
         {/* Tin Canopy Frame Header */}

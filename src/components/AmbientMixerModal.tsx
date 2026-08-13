@@ -54,8 +54,8 @@ export const AmbientMixerModal: React.FC<AmbientMixerModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-4 backdrop-blur-md">
-      <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl border border-amber-500/30 bg-stone-900/95 p-4 sm:p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+      <div className="relative w-full max-w-md rounded-3xl border border-amber-500/30 bg-stone-900/95 p-6 shadow-2xl">
         <div className="flex items-center justify-between border-b border-stone-800 pb-4">
           <div className="flex items-center gap-2.5">
             <Sparkles className="h-5 w-5 text-amber-400" />
@@ -123,3 +123,4 @@ export const AmbientMixerModal: React.FC<AmbientMixerModalProps> = ({
     </div>
   );
 };
+

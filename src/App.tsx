@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { AppState, AmbientState } from './types';
+import { AppState, AmbientState, TimeOfDayMode, ActualTimeOfDay } from './types';
 import { audioEngine } from './utils/audioEngine';
 import { SteamCanvas } from './components/SteamCanvas';
 import { CustomCursor } from './components/CustomCursor';
@@ -9,6 +9,8 @@ import { GlassMusicPlayer } from './components/GlassMusicPlayer';
 import { AmbientMixerModal } from './components/AmbientMixerModal';
 import { SceneTapriArrival } from './components/SceneTapriArrival';
 import { SceneBenchPOV } from './components/SceneBenchPOV';
+import { VintageOverlay } from './components/VintageOverlay';
+import { DayNightControl } from './components/DayNightControl';
 
 export default function App() {
   const [appState, setAppState] = useState<AppState>('arrival');
@@ -21,6 +23,26 @@ export default function App() {
   const [volume, setVolume] = useState(0.7);
   const [isAmbientMixerOpen, setIsAmbientMixerOpen] = useState(false);
   const [activeChaiLovers, setActiveChaiLovers] = useState(148);
+
+  // Day-Night Mode & System Clock Time of Day
+  const [timeMode, setTimeMode] = useState<TimeOfDayMode>('auto');
+  const [systemTimeOfDay, setSystemTimeOfDay] = useState<ActualTimeOfDay>('night');
+
+  useEffect(() => {
+    const calculateSystemTime = () => {
+      const hours = new Date().getHours();
+      if (hours >= 5 && hours < 11) setSystemTimeOfDay('morning');
+      else if (hours >= 11 && hours < 17) setSystemTimeOfDay('afternoon');
+      else if (hours >= 17 && hours < 20) setSystemTimeOfDay('sunset');
+      else setSystemTimeOfDay('night');
+    };
+    calculateSystemTime();
+    const interval = setInterval(calculateSystemTime, 60000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const effectiveTimeOfDay: ActualTimeOfDay =
+    timeMode === 'auto' ? systemTimeOfDay : timeMode;
 
   // Live active chai lovers counter simulation
   useEffect(() => {
@@ -46,27 +68,34 @@ export default function App() {
   const ambientBulbRef = useRef<HTMLDivElement>(null);
   const youtubePlayerRef = useRef<YouTubePlayerRef>(null);
 
-  // GSAP Flickering effect for incandescent ambient street bulbs
+  // GSAP Flickering effect for incandescent ambient street bulbs with intensity scaling
   useEffect(() => {
     if (!ambientBulbRef.current) return;
 
     const bulbEl = ambientBulbRef.current;
+
+    let maxOpacity = 1.0;
+    if (effectiveTimeOfDay === 'morning') maxOpacity = 0.55;
+    else if (effectiveTimeOfDay === 'afternoon') maxOpacity = 0.20;
+    else if (effectiveTimeOfDay === 'sunset') maxOpacity = 0.80;
+    else maxOpacity = 1.0;
+
     const timeline = gsap.timeline({ repeat: -1, repeatDelay: 0.2 });
 
     timeline
-      .to(bulbEl, { opacity: 0.85, duration: 0.15, ease: 'rough' })
-      .to(bulbEl, { opacity: 0.4, duration: 0.08 })
-      .to(bulbEl, { opacity: 1, duration: 0.12 })
-      .to(bulbEl, { opacity: 0.7, duration: 0.2 })
-      .to(bulbEl, { opacity: 0.95, duration: 0.05 })
-      .to(bulbEl, { opacity: 0.3, duration: 0.04 })
-      .to(bulbEl, { opacity: 1, duration: 0.25 })
-      .to(bulbEl, { opacity: 0.8, duration: 0.4 });
+      .to(bulbEl, { opacity: maxOpacity * 0.85, duration: 0.15, ease: 'rough' })
+      .to(bulbEl, { opacity: maxOpacity * 0.4, duration: 0.08 })
+      .to(bulbEl, { opacity: maxOpacity * 1.0, duration: 0.12 })
+      .to(bulbEl, { opacity: maxOpacity * 0.7, duration: 0.2 })
+      .to(bulbEl, { opacity: maxOpacity * 0.95, duration: 0.05 })
+      .to(bulbEl, { opacity: maxOpacity * 0.3, duration: 0.04 })
+      .to(bulbEl, { opacity: maxOpacity * 1.0, duration: 0.25 })
+      .to(bulbEl, { opacity: maxOpacity * 0.8, duration: 0.4 });
 
     return () => {
       timeline.kill();
     };
-  }, []);
+  }, [effectiveTimeOfDay]);
 
   // Keyboard Interaction Listeners
   useEffect(() => {
@@ -158,6 +187,72 @@ export default function App() {
     }));
   };
 
+  // Dynamic Time-of-Day Filter & Overlay Style Helpers
+  const getBackgroundImageFilter = () => {
+    const isBench = appState === 'bench';
+    switch (effectiveTimeOfDay) {
+      case 'morning':
+        return isBench
+          ? 'scale-105 blur-0 brightness-[0.95] contrast-[1.02]'
+          : 'scale-100 blur-0 brightness-[1.05] contrast-[1.02]';
+      case 'afternoon':
+        return isBench
+          ? 'scale-105 blur-0 brightness-[1.02] contrast-[1.04]'
+          : 'scale-100 blur-0 brightness-[1.12] contrast-[1.04]';
+      case 'sunset':
+        return isBench
+          ? 'scale-105 blur-0 brightness-[0.88] contrast-[1.08] hue-rotate-[-6deg]'
+          : 'scale-100 blur-0 brightness-[0.98] contrast-[1.08] hue-rotate-[-6deg]';
+      case 'night':
+      default:
+        return isBench
+          ? 'scale-105 blur-0 brightness-[0.82] contrast-[1.10] hue-rotate-[-4deg]'
+          : 'scale-100 blur-0 brightness-[0.90] contrast-[1.10] hue-rotate-[-4deg]';
+    }
+  };
+
+  const getColorOverlayGradient = () => {
+    switch (effectiveTimeOfDay) {
+      case 'morning':
+        return 'bg-gradient-to-t from-stone-950/60 via-amber-950/15 to-transparent';
+      case 'afternoon':
+        return 'bg-gradient-to-t from-stone-950/40 via-transparent to-transparent';
+      case 'sunset':
+        return 'bg-gradient-to-t from-stone-950/65 via-purple-950/20 to-orange-950/10';
+      case 'night':
+      default:
+        return 'bg-gradient-to-t from-stone-950/70 via-stone-950/30 to-blue-950/15';
+    }
+  };
+
+  const getColorTintClass = () => {
+    switch (effectiveTimeOfDay) {
+      case 'morning':
+        return 'bg-amber-800/15 mix-blend-color-enhance';
+      case 'afternoon':
+        return 'bg-yellow-900/10 mix-blend-soft-light';
+      case 'sunset':
+        return 'bg-amber-900/30 mix-blend-color-burn';
+      case 'night':
+      default:
+        return 'bg-amber-950/30 mix-blend-color-enhance';
+    }
+  };
+
+  const getBulbGlowClass = () => {
+    switch (effectiveTimeOfDay) {
+      case 'morning':
+        return 'bg-amber-400/25 blur-[100px]';
+      case 'afternoon':
+        return 'bg-amber-300/15 blur-[60px]';
+      case 'sunset':
+        return 'bg-amber-500/40 blur-[130px]';
+      case 'night':
+      default:
+        return 'bg-amber-500/55 blur-[150px]';
+    }
+  };
+
   return (
     <div
       ref={appContainerRef}
@@ -165,22 +260,20 @@ export default function App() {
     >
       {/* Background Visual Layer: Real 90s Sharma Ji Ki Chai Stall Image Background */}
       <div className="absolute inset-0 z-0 overflow-hidden">
-        {/* Main Background Image */}
+        {/* Main Background Image with Time-of-Day Filters */}
         <div
-          className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-700 ${
-            appState === 'bench' ? 'scale-105 blur-[6px] brightness-75' : 'scale-100 blur-[2px] brightness-90'
-          }`}
+          className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-1000 ${getBackgroundImageFilter()}`}
           style={{ backgroundImage: `url('/sharma_chai_bg.jpg')` }}
         />
 
-        {/* Warm Vintage Vignette & Color Overlay matching Sharma Ji Ki Chai Theme */}
-        <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/40 to-stone-950/30" />
-        <div className="absolute inset-0 bg-amber-950/20 mix-blend-color-enhance pointer-events-none" />
+        {/* Warm Vintage Vignette & Color Overlay matching Time-of-Day */}
+        <div className={`absolute inset-0 transition-all duration-1000 ${getColorOverlayGradient()}`} />
+        <div className={`absolute inset-0 transition-all duration-1000 pointer-events-none ${getColorTintClass()}`} />
 
-        {/* Ambient Warm Bulbs Overhead Glow with GSAP Flickering */}
+        {/* Ambient Warm Bulbs Overhead Glow with GSAP Flickering and Time-of-Day Intensity */}
         <div
           ref={ambientBulbRef}
-          className="absolute -top-20 left-1/2 -translate-x-1/2 h-96 w-full max-w-4xl rounded-full bg-amber-500/25 blur-[120px] pointer-events-none"
+          className={`absolute -top-20 left-1/2 -translate-x-1/2 h-96 w-full max-w-4xl rounded-full transition-all duration-1000 pointer-events-none ${getBulbGlowClass()}`}
         />
       </div>
 
@@ -191,20 +284,33 @@ export default function App() {
         isRainActive={ambientState.rain}
       />
 
+      {/* 90s Vintage Sepia & Film Grain Filter Overlay with Time-of-Day Adaptability */}
+      <VintageOverlay timeOfDay={effectiveTimeOfDay} />
+
       {/* Custom Mouse Cursor */}
       <CustomCursor />
 
-      {/* Top Center: Active Chai Lovers Badge with Glowing Green Dot */}
-      <div className="fixed top-2.5 left-1/2 z-40 -translate-x-1/2 pointer-events-auto">
-        <div className="flex items-center gap-2 rounded-full border border-amber-500/30 bg-stone-950/85 px-3.5 py-1 shadow-[0_4px_20px_rgba(0,0,0,0.8)] backdrop-blur-md">
-          <div className="relative flex h-2.5 w-2.5 items-center justify-center">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.9)]" />
+      {/* Top Bar: Active Chai Lovers Badge & Day-Night Mode Control */}
+      <div className="fixed top-2.5 inset-x-0 z-40 px-3 sm:px-6 flex items-center justify-between pointer-events-none">
+        {/* Active Chai Lovers Badge with Glowing Green Dot */}
+        <div className="pointer-events-auto">
+          <div className="flex items-center gap-2 rounded-full border border-amber-500/30 bg-stone-950/85 px-3 sm:px-3.5 py-1 shadow-[0_4px_20px_rgba(0,0,0,0.8)] backdrop-blur-md">
+            <div className="relative flex h-2.5 w-2.5 items-center justify-center">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.9)]" />
+            </div>
+            <span className="font-mono text-[10px] sm:text-xs font-semibold tracking-wider text-stone-200">
+              <strong className="text-emerald-400 font-bold">{activeChaiLovers}</strong> <span className="hidden xs:inline">CHAI LOVERS ACTIVE</span><span className="xs:hidden">ACTIVE</span>
+            </span>
           </div>
-          <span className="font-mono text-[11px] sm:text-xs font-semibold tracking-wider text-stone-200">
-            <strong className="text-emerald-400 font-bold">{activeChaiLovers}</strong> CHAI LOVERS ACTIVE
-          </span>
         </div>
+
+        {/* Day-Night Atmosphere Mode Control */}
+        <DayNightControl
+          timeMode={timeMode}
+          effectiveTimeOfDay={effectiveTimeOfDay}
+          onSelectMode={(mode) => setTimeMode(mode)}
+        />
       </div>
 
       {/* Hidden YouTube IFrame Audio Stream Engine */}
@@ -273,3 +379,4 @@ export default function App() {
     </div>
   );
 }
+

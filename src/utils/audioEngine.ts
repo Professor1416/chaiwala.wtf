@@ -45,7 +45,6 @@ class SoundEngine {
   playSipSound() {
     try {
       const ctx = this.getContext();
-      // Combine filtered noise for swallow + sine drop for gulp
       const bufferSize = ctx.sampleRate * 0.35;
       const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const data = buffer.getChannelData(0);
@@ -210,3 +209,4 @@ class SoundEngine {
 }
 
 export const audioEngine = new SoundEngine();
+

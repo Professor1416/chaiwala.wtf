@@ -114,16 +114,16 @@ export const SceneBenchPOV: React.FC<SceneBenchPOVProps> = ({
   };
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-between p-3 sm:p-6 select-none overflow-y-auto pb-28 md:pb-24">
+    <div className="relative flex h-full w-full flex-col justify-between p-3 pt-12 sm:p-6 sm:pt-6 select-none overflow-y-auto pb-48 sm:pb-32 md:pb-24">
       {/* Top Header: Back Button & Stats */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2">
+      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 pt-1 sm:pt-0">
         <button
           onClick={() => {
             audioEngine.playGlassClink();
             onBackToArrival();
           }}
           data-cursor="OVERVIEW 🏛️"
-          className="flex items-center gap-1.5 rounded-2xl border border-amber-500/40 bg-stone-900/90 px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-amber-200 backdrop-blur-md transition hover:border-amber-400 hover:bg-stone-800 shadow-lg"
+          className="flex items-center gap-1.5 rounded-2xl border border-amber-500/40 bg-stone-900/90 px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-amber-200 backdrop-blur-md transition hover:border-amber-400 hover:bg-stone-800 shadow-lg"
         >
           <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" />
           <span>Tapri Overview</span>
@@ -134,13 +134,13 @@ export const SceneBenchPOV: React.FC<SceneBenchPOVProps> = ({
             शर्मा जी की चाय • ₹10
           </span>
 
-          <div className="flex items-center gap-1 rounded-2xl border border-amber-500/20 bg-stone-900/80 px-2.5 py-1 sm:px-3 sm:py-1.5 text-xs text-amber-300 backdrop-blur-md">
-            <Coffee className="h-3.5 w-3.5 text-amber-400" />
+          <div className="flex items-center gap-1 rounded-2xl border border-amber-500/20 bg-stone-900/80 px-2 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs text-amber-300 backdrop-blur-md">
+            <Coffee className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-400" />
             <span>Sips: <strong className="text-white">{sipsCount}</strong></span>
           </div>
 
-          <div className="flex items-center gap-1 rounded-2xl border border-amber-500/20 bg-stone-900/80 px-2.5 py-1 sm:px-3 sm:py-1.5 text-xs text-amber-300 backdrop-blur-md">
-            <RadioIcon className="h-3.5 w-3.5 text-amber-400" />
+          <div className="flex items-center gap-1 rounded-2xl border border-amber-500/20 bg-stone-900/80 px-2 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs text-amber-300 backdrop-blur-md">
+            <RadioIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-400" />
             <span>{radioFreq} FM</span>
           </div>
         </div>
@@ -148,7 +148,7 @@ export const SceneBenchPOV: React.FC<SceneBenchPOVProps> = ({
 
       {/* Center Toast Notification */}
       {toastMessage && (
-        <div className="absolute top-14 sm:top-20 left-1/2 z-30 -translate-x-1/2 max-w-[90vw] text-center rounded-full border border-amber-400/80 bg-stone-950/90 px-4 py-1.5 sm:px-5 sm:py-2 text-[11px] sm:text-xs font-bold tracking-wide text-amber-200 shadow-[0_0_25px_rgba(245,158,11,0.5)] backdrop-blur-md animate-bounce">
+        <div className="absolute top-20 left-1/2 z-30 -translate-x-1/2 max-w-[90vw] text-center rounded-full border border-amber-400/80 bg-stone-950/90 px-4 py-1.5 sm:px-5 sm:py-2 text-[11px] sm:text-xs font-bold tracking-wide text-amber-200 shadow-[0_0_25px_rgba(245,158,11,0.5)] backdrop-blur-md animate-bounce">
           {toastMessage}
         </div>
       )}

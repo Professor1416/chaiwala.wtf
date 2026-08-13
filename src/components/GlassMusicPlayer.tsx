@@ -148,14 +148,14 @@ export const GlassMusicPlayer: React.FC<GlassMusicPlayerProps> = ({
   };
 
   return (
-    <div className="fixed bottom-6 sm:bottom-7 left-1/2 z-40 w-[94%] sm:w-[92%] max-w-3xl -translate-x-1/2 transition-all">
-      <div className="group relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-r from-stone-950/90 via-stone-900/95 to-stone-950/90 p-2.5 sm:p-3.5 md:p-4 shadow-[0_12px_40px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
+    <div className="fixed bottom-2 sm:bottom-6 left-1/2 z-40 w-[95%] sm:w-[92%] max-w-3xl -translate-x-1/2 transition-all">
+      <div className="group relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-r from-stone-950/95 via-stone-900/95 to-stone-950/95 p-2 sm:p-3 md:p-4 shadow-[0_12px_40px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
         {/* Interactive Top Progress Bar Track */}
         <div
           ref={progressBarRef}
           onMouseDown={handleMouseDown}
           onTouchStart={handleTouchStart}
-          className="group/progress relative h-3.5 w-full cursor-pointer select-none py-1 mb-2.5 transition-all"
+          className="group/progress relative h-3 w-full cursor-pointer select-none py-0.5 mb-1.5 sm:mb-2.5 transition-all"
           title="Click or drag to seek timestamp"
         >
           {/* Background Track Line */}
@@ -180,14 +180,14 @@ export const GlassMusicPlayer: React.FC<GlassMusicPlayerProps> = ({
           >
             {/* Parle-G Biscuit Playhead Shape */}
             <div
-              className={`relative flex h-4 sm:h-5 w-6 sm:w-7 items-center justify-center rounded-[3px] border border-amber-900/80 bg-gradient-to-br from-amber-400 via-amber-500 to-amber-700 shadow-[0_2px_8px_rgba(0,0,0,0.8)] ${
+              className={`relative flex h-3.5 sm:h-5 w-5 sm:w-7 items-center justify-center rounded-[3px] border border-amber-900/80 bg-gradient-to-br from-amber-400 via-amber-500 to-amber-700 shadow-[0_2px_8px_rgba(0,0,0,0.8)] ${
                 isPlaying ? 'animate-pulse shadow-[0_0_12px_rgba(245,158,11,0.9)]' : ''
               }`}
             >
               {/* Inner Scalloped Ridge */}
               <div className="absolute inset-[2px] rounded-[1px] border border-dashed border-amber-950/40" />
               {/* 4 Embossed Biscuit Dots */}
-              <div className="grid grid-cols-2 gap-1 pointer-events-none">
+              <div className="grid grid-cols-2 gap-0.5 sm:gap-1 pointer-events-none">
                 <div className="h-0.5 w-0.5 sm:h-1 sm:w-1 rounded-full bg-amber-950/60" />
                 <div className="h-0.5 w-0.5 sm:h-1 sm:w-1 rounded-full bg-amber-950/60" />
                 <div className="h-0.5 w-0.5 sm:h-1 sm:w-1 rounded-full bg-amber-950/60" />
@@ -202,36 +202,33 @@ export const GlassMusicPlayer: React.FC<GlassMusicPlayerProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-col gap-2.5 sm:gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-1.5 sm:gap-3 md:flex-row md:items-center md:justify-between">
           {/* Top/Left Row: Cassette / Track Info & Ambient Sound Toggle on Mobile */}
           <div className="flex items-center justify-between gap-2 min-w-0">
-            <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
+            <div className="flex items-center gap-2 sm:gap-3.5 min-w-0 flex-1">
               {/* Cassette Wheel Icon */}
-              <div className="relative flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl border border-amber-500/40 bg-stone-900/90 shadow-inner">
+              <div className="relative flex h-8 w-8 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl border border-amber-500/40 bg-stone-900/90 shadow-inner">
                 <Disc3
-                  className={`h-5 w-5 sm:h-7 sm:w-7 text-amber-400 transition-transform duration-1000 ${
+                  className={`h-4 w-4 sm:h-7 sm:w-7 text-amber-400 transition-transform duration-1000 ${
                     isPlaying ? 'animate-spin' : ''
                   }`}
                 />
-                <div className="absolute h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-amber-500/80 shadow-[0_0_6px_rgba(245,158,11,1)]" />
+                <div className="absolute h-1.5 w-1.5 sm:h-2.5 sm:w-2.5 rounded-full bg-amber-500/80 shadow-[0_0_6px_rgba(245,158,11,1)]" />
               </div>
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-semibold tracking-wider text-amber-300">
-                    <Radio className="h-2.5 w-2.5 sm:h-3 sm:w-3 animate-pulse text-amber-400" />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[8px] sm:text-[10px] font-semibold tracking-wider text-amber-300">
+                    <Radio className="h-2 w-2 sm:h-3 sm:w-3 animate-pulse text-amber-400" />
                     90s CASSETTE RADIO
                   </span>
                   <span className="text-[9px] sm:text-[10px] font-mono text-amber-300/80">
                     {formatTime(currentTime)} / {formatTime(duration)}
                   </span>
                 </div>
-                <h4 className="mt-0.5 truncate text-xs sm:text-sm font-semibold tracking-wide text-amber-100/90">
+                <h4 className="truncate text-[11px] sm:text-sm font-semibold tracking-wide text-amber-100/90 leading-tight">
                   {currentTrackTitle || '90s Hindi Retro & Lo-Fi Nostalgia'}
                 </h4>
-                <p className="text-[10px] sm:text-xs text-amber-300/60 font-serif italic truncate">
-                  {isPlaying ? '♪ Playing from Tapri Transistor' : 'Tap play to listen'}
-                </p>
               </div>
             </div>
 
@@ -242,27 +239,27 @@ export const GlassMusicPlayer: React.FC<GlassMusicPlayerProps> = ({
                 onOpenAmbientMixer();
               }}
               data-cursor="AMBIENT 🌧️"
-              className="md:hidden flex items-center justify-center h-9 w-9 shrink-0 rounded-xl border border-amber-500/30 bg-stone-900/80 text-amber-300 hover:border-amber-400 active:scale-95"
+              className="md:hidden flex items-center justify-center h-8 w-8 shrink-0 rounded-xl border border-amber-500/30 bg-stone-900/80 text-amber-300 hover:border-amber-400 active:scale-95"
               title="Ambient Sounds"
             >
-              <Sliders className="h-4 w-4" />
+              <Sliders className="h-3.5 w-3.5" />
             </button>
           </div>
 
           {/* Controls & Volume Row */}
-          <div className="flex items-center justify-between sm:justify-center md:justify-end gap-3 border-t md:border-t-0 border-stone-800/80 pt-2 md:pt-0">
+          <div className="flex items-center justify-between sm:justify-center md:justify-end gap-2 border-t md:border-t-0 border-stone-800/80 pt-1.5 sm:pt-2 md:pt-0">
             {/* Primary Track Navigation & Play Buttons */}
-            <div className="flex items-center gap-2.5 mx-auto md:mx-0">
+            <div className="flex items-center gap-2 mx-auto md:mx-0">
               <button
                 onClick={() => {
                   audioEngine.playCassetteClick();
                   onPrevTrack();
                 }}
                 data-cursor="PREV ◄"
-                className="group/btn flex h-9 w-9 items-center justify-center rounded-xl border border-amber-500/20 bg-stone-900/60 text-stone-300 transition hover:border-amber-400 hover:bg-stone-800 hover:text-amber-300 active:scale-95"
+                className="group/btn flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-amber-500/20 bg-stone-900/60 text-stone-300 transition hover:border-amber-400 hover:bg-stone-800 hover:text-amber-300 active:scale-95"
                 aria-label="Previous Track"
               >
-                <SkipBack className="h-4 w-4" />
+                <SkipBack className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </button>
 
               <button
@@ -271,13 +268,13 @@ export const GlassMusicPlayer: React.FC<GlassMusicPlayerProps> = ({
                   onTogglePlay();
                 }}
                 data-cursor={isPlaying ? "PAUSE ❚❚" : "PLAY ►"}
-                className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-amber-400/60 bg-gradient-to-br from-amber-500 to-amber-600 text-stone-950 shadow-[0_0_20px_rgba(245,158,11,0.5)] transition hover:scale-105 active:scale-95"
+                className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-amber-400/60 bg-gradient-to-br from-amber-500 to-amber-600 text-stone-950 shadow-[0_0_20px_rgba(245,158,11,0.5)] transition hover:scale-105 active:scale-95"
                 aria-label={isPlaying ? "Pause" : "Play"}
               >
                 {isPlaying ? (
-                  <Pause className="h-5 w-5 fill-stone-950" />
+                  <Pause className="h-4 w-4 sm:h-5 sm:w-5 fill-stone-950" />
                 ) : (
-                  <Play className="h-5 w-5 ml-0.5 fill-stone-950" />
+                  <Play className="h-4 w-4 sm:h-5 sm:w-5 ml-0.5 fill-stone-950" />
                 )}
               </button>
 
@@ -287,10 +284,10 @@ export const GlassMusicPlayer: React.FC<GlassMusicPlayerProps> = ({
                   onNextTrack();
                 }}
                 data-cursor="NEXT ►"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-500/20 bg-stone-900/60 text-stone-300 transition hover:border-amber-400 hover:bg-stone-800 hover:text-amber-300 active:scale-95"
+                className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-amber-500/20 bg-stone-900/60 text-stone-300 transition hover:border-amber-400 hover:bg-stone-800 hover:text-amber-300 active:scale-95"
                 aria-label="Next Track"
               >
-                <SkipForward className="h-4 w-4" />
+                <SkipForward className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </button>
             </div>
 
