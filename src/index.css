@@ -1,1 +1,31 @@
 @import "tailwindcss";
+
+@keyframes roadsideSignOccasional {
+  0%, 75%, 100% {
+    transform: rotate(2deg) translateY(0px);
+  }
+  80% {
+    transform: rotate(4.5deg) translateY(-2px);
+  }
+  85% {
+    transform: rotate(0.5deg) translateY(1px);
+  }
+  90% {
+    transform: rotate(3deg) translateY(-1px);
+  }
+  95% {
+    transform: rotate(1.5deg) translateY(0px);
+  }
+}
+
+.animate-roadside-sign {
+  animation: roadsideSignOccasional 6s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-roadside-sign {
+    animation: none;
+    transform: rotate(2deg);
+  }
+}

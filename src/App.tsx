@@ -7,7 +7,6 @@ import { CustomCursor } from './components/CustomCursor';
 import { YouTubePlayer, YouTubePlayerRef } from './components/YouTubePlayer';
 import { GlassMusicPlayer } from './components/GlassMusicPlayer';
 import { AmbientMixerModal } from './components/AmbientMixerModal';
-import { PlaylistModal } from './components/PlaylistModal';
 import { SceneTapriArrival } from './components/SceneTapriArrival';
 import { SceneBenchPOV } from './components/SceneBenchPOV';
 import { VintageOverlay } from './components/VintageOverlay';
@@ -24,7 +23,6 @@ export default function App() {
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.7);
   const [isAmbientMixerOpen, setIsAmbientMixerOpen] = useState(false);
-  const [isPlaylistOpen, setIsPlaylistOpen] = useState(false);
   const [activeChaiLovers, setActiveChaiLovers] = useState(148);
 
   // Day-Night Mode & System Clock Time of Day
@@ -222,12 +220,6 @@ export default function App() {
 
   const handlePrevTrack = () => {
     youtubePlayerRef.current?.prevTrack();
-  };
-
-  const handleSelectPlaylistTrack = (index: number, title: string) => {
-    setCurrentTrackTitle(title);
-    setIsPlaying(true);
-    youtubePlayerRef.current?.playTrackAt(index);
   };
 
   const handleToggleAmbient = (key: keyof AmbientState) => {
@@ -432,7 +424,6 @@ export default function App() {
           volume={volume}
           onChangeVolume={(v) => setVolume(v)}
           onOpenAmbientMixer={() => setIsAmbientMixerOpen(true)}
-          onOpenPlaylist={() => setIsPlaylistOpen(true)}
           currentTime={currentTime}
           duration={duration}
           onSeek={(ratio) => youtubePlayerRef.current?.seekToRatio(ratio)}
@@ -445,14 +436,6 @@ export default function App() {
         onClose={() => setIsAmbientMixerOpen(false)}
         ambient={ambientState}
         onToggleAmbient={handleToggleAmbient}
-      />
-
-      {/* 90s Cassette Playlist Modal */}
-      <PlaylistModal
-        isOpen={isPlaylistOpen}
-        onClose={() => setIsPlaylistOpen(false)}
-        onSelectTrack={handleSelectPlaylistTrack}
-        currentTrackTitle={currentTrackTitle}
       />
 
       {/* PWA Offline Installation & Status Banner */}
